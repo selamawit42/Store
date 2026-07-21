@@ -1,0 +1,280 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Items</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-grid label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 5px;
+        }
+
+        .form-grid input,
+        .form-grid select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #fff;
+        }
+
+        .form-grid input:focus,
+        .form-grid select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+        }
+
+        .btn-save {
+            padding: 12px 30px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .btn-save:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-cancel {
+            padding: 12px 30px;
+            background: #6b7280;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: .3s;
+        }
+
+        .btn-cancel:hover {
+            background: #4b5563;
+        }
+
+        #formMsg {
+            margin-top: 12px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .success-msg {
+            color: #16a34a;
+        }
+
+        .error-msg {
+            color: #dc2626;
+        }
+
+        .tbl-wrap {
+            overflow-x: auto;
+        }
+
+        table th,
+        table td {
+            font-size: 13px;
+            padding: 10px 8px;
+        }
+
+        .badge-low {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* ── Category filter buttons ── */
+        .cat-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .cat-btn {
+            padding: 7px 16px;
+            border: 2px solid #2563eb;
+            border-radius: 20px;
+            background: #fff;
+            color: #2563eb;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .cat-btn:hover {
+            background: #dbeafe;
+        }
+
+        .cat-btn.active {
+            background: #2563eb;
+            color: #fff;
+        }
+
+        /* ── Items count badge ── */
+        .items-count {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <span class="store-name">Rich Minimarket</span>
+            <span class="store-type">Store Management</span>
+        </div>
+        <div class="sidebar-user" onclick="window.location.href='profile.html'">
+            <img id="sideAvatar" src="../assets/images/profiles/default.svg" onerror="this.onerror=null;this.src='../php/default_avatar.php';this.style.display='block'">
+            <div class="sidebar-user-info">
+                <span class="user-role">Logged in as</span>
+                <span class="user-name" id="sideUserName">Loading...</span>
+            </div>
+        </div>
+        <ul>
+            <li onclick="window.location.href='admin.html'"><i class="fa-solid fa-house"></i> Dashboard</li>
+            <li onclick="window.location.href='categories.html'"><i class="fa-solid fa-list"></i> Categories</li>
+            <li class="active" onclick="window.location.href='items.html'"><i class="fa-solid fa-box"></i> Manage Items
+            </li>
+            <li onclick="window.location.href='employees.html'"><i class="fa-solid fa-users"></i> Employees</li>
+            <li onclick="window.location.href='sales.html'"><i class="fa-solid fa-cart-shopping"></i> Sales</li>
+            <li onclick="window.location.href='reports.html'"><i class="fa-solid fa-chart-line"></i> Reports</li>
+            <li onclick="window.location.href='../index.html'"><i class="fa-solid fa-right-from-bracket"></i> Logout
+            </li>
+        </ul>
+    </div>
+
+    <div class="main">
+
+        <div class="header">
+            <h1><i class="fa-solid fa-box" style="color:#2563eb"></i> Manage Items</h1>
+            <img id="headerAvatar" class="header-avatar"
+                src="../assets/images/profiles/default.svg"
+                onclick="window.location.href='profile.html'"
+                onerror="this.onerror=null;this.src='../php/default_avatar.php';this.style.display='block'"
+                title="My Profile">
+        </div>
+
+        <!-- ===== ADD / EDIT FORM ===== -->
+        <div class="section">
+            <h2 id="formTitle">Add New Item</h2>
+            <form id="itemForm" style="display:block">
+                <input type="hidden" id="itemId">
+
+                <div class="form-grid">
+                    <div>
+                        <label>Category</label>
+                        <select id="category">
+                            <option value="">-- Select Category --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>የህቃው አይነት (Item Name) *</label>
+                        <input type="text" id="name" placeholder="Item Name" required>
+                    </div>
+                    <div>
+                        <label>ብዛት (Quantity)</label>
+                        <input type="number" id="quantity" placeholder="0" min="0" oninput="calcTotal()">
+                    </div>
+                    <div>
+                        <label>መግዛ ዋጋ (Buy Price)</label>
+                        <input type="number" id="buy_price" placeholder="0.00" min="0" step="0.01">
+                    </div>
+                    <div>
+                        <label>መሽጫ ዋጋ (Sell Price)</label>
+                        <input type="number" id="sell_price" placeholder="0.00" min="0" step="0.01" oninput="calcTotal()">
+                    </div>
+                    <div>
+                        <label>ጠቅላላ ዋጋ (Total = Qty × Sell Price)</label>
+                        <input type="number" id="total_price" placeholder="Auto calculated" min="0" step="0.01" readonly
+                               style="background:#f3f4f6;cursor:default">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-save">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Item
+                </button>
+                <button type="button" class="btn-cancel" onclick="resetForm()">
+                    <i class="fa-solid fa-xmark"></i> Cancel
+                </button>
+                <p id="formMsg"></p>
+            </form>
+        </div>
+
+        <!-- ===== ITEMS TABLE ===== -->
+        <div class="section">
+            <h2><i class="fa-solid fa-list" style="color:#2563eb"></i> Items List</h2>
+
+            <!-- Category filter buttons -->
+            <div class="cat-filters" id="catFilters"></div>
+
+            <!-- Showing X items label -->
+            <p class="items-count" id="itemsCount"></p>
+
+            <div class="tbl-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ተ/ቁ</th>
+                            <th>የህቃው አይነት</th>
+                            <th>Category</th>
+                            <th>ብዛት</th>
+                            <th>መግዛ ዋጋ</th>
+                            <th>መሽጫ ዋጋ</th>
+                            <th>ጠቅላላ ዋጋ</th>
+                            <th>ቀሪ (Auto)</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="itemList">
+                        <tr>
+                            <td colspan="9" style="text-align:center;color:#999;padding:20px">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="items.js"></script>
+    <script>
+        fetch('../php/get_profile.php?t=' + Date.now()).then(r => r.json()).then(d => {
+            if (!d.success) return;
+            document.getElementById('sideUserName').textContent = d.username;
+            if (d.photo) {
+                const src = '../' + d.photo + '?t=' + Date.now();
+                document.getElementById('sideAvatar').src   = src;
+                document.getElementById('headerAvatar').src = src;
+            }
+        }).catch(() => { });
+    </script>
+</body>
+
+</html>
+

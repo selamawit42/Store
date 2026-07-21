@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Profile</title>
+    <link rel="stylesheet" href="emp.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        .profile-card { max-width: 520px; margin: 0 auto; }
+        .avatar-wrap {
+            display: flex; flex-direction: column;
+            align-items: center; margin-bottom: 28px;
+        }
+        .avatar-wrap img {
+            width: 110px; height: 110px; border-radius: 50%;
+            object-fit: cover; border: 4px solid #0ea5e9;
+            margin-bottom: 12px; background: #e5e7eb;
+        }
+        .change-photo-btn {
+            display: inline-block; padding: 7px 18px;
+            background: #f1f5f9; border: 1px solid #cbd5e1;
+            border-radius: 6px; font-size: 13px;
+            cursor: pointer; color: #374151; transition: .2s;
+        }
+        .change-photo-btn:hover { background: #e2e8f0; }
+        #photoInput { display: none; }
+
+        .profile-fields { display: flex; flex-direction: column; gap: 16px; }
+        .profile-fields label {
+            font-size: 12px; font-weight: 600; color: #555;
+            display: block; margin-bottom: 5px;
+        }
+        .profile-fields input {
+            width: 100%; padding: 11px 14px;
+            border: 1px solid #ccc; border-radius: 8px; font-size: 14px;
+        }
+        .profile-fields input:focus {
+            outline: none; border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(14,165,233,.1);
+        }
+        .password-hint { font-size: 12px; color: #9ca3af; margin-top: 4px; }
+        .btn-save-profile {
+            width: 100%; margin-top: 8px; padding: 13px;
+            background: #0ea5e9; color: white; border: none;
+            border-radius: 8px; font-size: 15px; cursor: pointer; transition: .3s;
+        }
+        .btn-save-profile:hover { background: #0284c7; }
+        #profileMsg { margin-top: 12px; font-size: 14px; font-weight: bold; text-align: center; min-height: 20px; }
+        .success-msg { color: #16a34a; }
+        .error-msg   { color: #dc2626; }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <span class="store-name">Rich Minimarket</span>
+        <span class="store-type">Store Management</span>
+    </div>
+    <div class="sidebar-user" onclick="window.location.href='profile.html'">
+        <img id="sideAvatar" src="../php/default_avatar.php"
+             onerror="this.onerror=null;this.src='../php/default_avatar.php'">
+        <div class="sidebar-user-info">
+            <span class="user-role">Logged in as</span>
+            <span class="user-name" id="sideUserName">Loading...</span>
+        </div>
+    </div>
+    <ul>
+        <li onclick="window.location.href='emp.html'">
+            <i class="fa-solid fa-house"></i> Dashboard
+        </li>
+        <li onclick="window.location.href='emp.html'">
+            <i class="fa-solid fa-cart-shopping"></i> Sell Product
+        </li>
+        <li onclick="window.location.href='emp.html'">
+            <i class="fa-solid fa-clock-rotate-left"></i> Sales History
+        </li>
+        <li class="active">
+            <i class="fa-solid fa-circle-user"></i> Profile
+        </li>
+        <li onclick="window.location.href='../index.html'">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </li>
+    </ul>
+</div>
+
+<div class="main">
+    <div class="header">
+        <h1><i class="fa-solid fa-circle-user" style="color:#0ea5e9"></i> My Profile</h1>
+        <img id="headerAvatar" class="header-avatar"
+             src="../php/default_avatar.php"
+             onclick="window.location.href='profile.html'"
+             onerror="this.onerror=null;this.src='../php/default_avatar.php'"
+             title="My Profile">
+    </div>
+
+    <div class="section profile-card">
+        <h2 style="margin-bottom:24px">Edit Profile</h2>
+
+        <input type="hidden" id="profileId">
+        <input type="hidden" id="profileRole" value="employee">
+
+        <!-- Avatar -->
+        <div class="avatar-wrap">
+            <img id="avatarImg" src="../php/default_avatar.php" alt="Profile Photo"
+                 onerror="this.onerror=null;this.src='../php/default_avatar.php'">
+            <label class="change-photo-btn" for="photoInput">
+                <i class="fa-solid fa-camera"></i> Change Photo
+            </label>
+            <input type="file" id="photoInput" accept="image/*" onchange="previewPhoto(this)">
+        </div>
+
+        <!-- Fields -->
+        <div class="profile-fields">
+            <div>
+                <label>Username</label>
+                <input type="text" id="profileUsername" placeholder="Username">
+            </div>
+            <div>
+                <label>Phone</label>
+                <input type="text" id="profilePhone" placeholder="Phone Number">
+            </div>
+            <div>
+                <label>New Password</label>
+                <input type="password" id="profilePassword" placeholder="Leave blank to keep current">
+                <p class="password-hint">Leave empty if you don't want to change your password.</p>
+            </div>
+        </div>
+
+        <button class="btn-save-profile" onclick="saveProfile()">
+            <i class="fa-solid fa-floppy-disk"></i> Save Changes
+        </button>
+        <p id="profileMsg"></p>
+    </div>
+</div>
+
+<script>
+let currentName = '';
+let currentEmail = '';
+
+// Load profile
+fetch('../php/get_profile.php?role=employee&t=' + Date.now())
+    .then(r => r.json())
+    .then(data => {
+        if (!data.success) {
+            document.getElementById('profileMsg').textContent = 'Could not load profile: ' + (data.message || 'No session');
+            document.getElementById('profileMsg').className = 'error-msg';
+            return;
+        }
+        document.getElementById('profileId').value        = data.id;
+        document.getElementById('profileUsername').value  = data.username || '';
+        document.getElementById('profilePhone').value     = data.phone    || '';
+        currentName  = data.name  || data.username || '';
+        currentEmail = data.email || '';
+        document.getElementById('sideUserName').textContent = currentName;
+        if (data.photo) {
+            const src = '../' + data.photo + '?t=' + Date.now();
+            document.getElementById('avatarImg').src    = src;
+            document.getElementById('sideAvatar').src   = src;
+            document.getElementById('headerAvatar').src = src;
+        }
+    })
+    .catch(err => {
+        document.getElementById('profileMsg').textContent = 'Network error: ' + err.message;
+        document.getElementById('profileMsg').className = 'error-msg';
+    });
+
+function previewPhoto(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => document.getElementById('avatarImg').src = e.target.result;
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+async function saveProfile() {
+    const id       = document.getElementById('profileId').value;
+    const role     = document.getElementById('profileRole').value;
+    const username = document.getElementById('profileUsername').value.trim();
+    const phone    = document.getElementById('profilePhone').value.trim();
+    const password = document.getElementById('profilePassword').value;
+    const photo    = document.getElementById('photoInput').files[0];
+
+    if (!id)       { showMsg('Profile not loaded yet — please refresh the page.', false); return; }
+    if (!username) { showMsg('Username is required.', false); return; }
+
+    const formData = new FormData();
+    formData.append('id',       id);
+    formData.append('role',     role);
+    formData.append('name',     currentName || username);
+    formData.append('username', username);
+    formData.append('phone',    phone);
+    if (currentEmail) formData.append('email', currentEmail);
+    formData.append('password', password);
+    if (photo) formData.append('photo', photo);
+
+    try {
+        const res  = await fetch('../php/update_profile.php', { method: 'POST', body: formData });
+        const text = await res.text();
+        let data;
+        try   { data = JSON.parse(text); }
+        catch { showMsg('Server error: ' + text, false); return; }
+
+        showMsg(data.message, data.success);
+
+        if (data.success) {
+            document.getElementById('sideUserName').textContent = currentName || username;
+            document.getElementById('profilePassword').value = '';
+            if (data.photo) {
+                const t = '?t=' + Date.now();
+                document.getElementById('avatarImg').src    = '../' + data.photo + t;
+                document.getElementById('sideAvatar').src   = '../' + data.photo + t;
+                document.getElementById('headerAvatar').src = '../' + data.photo + t;
+            }
+        }
+    } catch (err) {
+        showMsg('Network error: ' + err.message, false);
+    }
+}
+
+function showMsg(msg, success) {
+    const el       = document.getElementById('profileMsg');
+    el.textContent = msg;
+    el.className   = success ? 'success-msg' : 'error-msg';
+}
+</script>
+</body>
+</html>

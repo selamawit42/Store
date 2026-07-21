@@ -1,0 +1,559 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        /* ── Period tabs ── */
+        .period-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .tab-btn {
+            padding: 9px 22px;
+            border: 2px solid #2563eb;
+            background: #fff;
+            color: #2563eb;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .2s;
+        }
+        .tab-btn.active { background: #2563eb; color: #fff; }
+        .tab-btn:hover  { background: #dbeafe; }
+        .tab-btn.active:hover { background: #1d4ed8; }
+
+        /* ── Period selectors ── */
+        .period-selectors {
+            display: flex;
+            gap: 10px;
+            margin-left: auto;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .period-selectors select {
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #fff;
+        }
+        .period-selectors select:focus { outline: none; border-color: #2563eb; }
+
+        /* ── Summary cards ── */
+        .sum-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        .sum-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,.07);
+        }
+        .sum-card i   { font-size: 28px; margin-bottom: 8px; display: block; }
+        .sum-card h3  { font-size: 28px; margin-bottom: 6px; }
+        .sum-card p   { font-size: 12px; color: #6b7280; }
+        .c-blue  i, .c-blue  h3 { color: #2563eb; }
+        .c-green i, .c-green h3 { color: #10b981; }
+        .c-amber i, .c-amber h3 { color: #f59e0b; }
+        .c-red   i, .c-red   h3 { color: #ef4444; }
+        .c-purple i,.c-purple h3{ color: #8b5cf6; }
+        .c-teal  i, .c-teal  h3 { color: #0d9488; }
+
+        /* ── Period summary mini-cards ── */
+        .period-summary {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .period-card {
+            flex: 1;
+            min-width: 160px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 10px;
+            padding: 16px 20px;
+            text-align: center;
+        }
+        .period-card h4 { font-size: 22px; color: #10b981; margin-bottom: 4px; }
+        .period-card p  { font-size: 12px; color: #6b7280; }
+        .period-card.blue { background: #eff6ff; border-color: #bfdbfe; }
+        .period-card.blue h4 { color: #2563eb; }
+
+        /* ── Tables ── */
+        .tbl-wrap { overflow-x: auto; }
+        table th, table td { font-size: 13px; padding: 10px 10px; white-space: nowrap; }
+        .badge-cat {
+            background: #eff6ff; color: #2563eb;
+            padding: 2px 8px; border-radius: 12px;
+            font-size: 11px; font-weight: 600;
+        }
+        .no-data td { text-align: center !important; color: #9ca3af; padding: 24px !important; }
+
+        /* ── Two-col layout ── */
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 28px; }
+        @media(max-width:900px) { .two-col { grid-template-columns: 1fr; } }
+
+        /* ── Print button ── */
+        .btn-print {
+            padding: 9px 20px;
+            background: #1f2937;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: .2s;
+            margin-left: 8px;
+        }
+        .btn-print:hover { background: #374151; }
+
+        @media print {
+            .sidebar, .period-tabs, .btn-print { display: none !important; }
+            .main { margin-left: 0 !important; width: 100% !important; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ====== SIDEBAR ====== -->
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <span class="store-name">Rich Minimarket</span>
+        <span class="store-type">Store Management</span>
+    </div>
+    <div class="sidebar-user" onclick="window.location.href='profile.html'">
+        <img id="sideAvatar" src="../assets/images/profiles/default.svg" onerror="this.onerror=null;this.src='../php/default_avatar.php';this.style.display='block'">
+        <div class="sidebar-user-info">
+            <span class="user-role">Logged in as</span>
+            <span class="user-name" id="sideUserName">Loading...</span>
+        </div>
+    </div>
+    <ul>
+        <li onclick="window.location.href='admin.html'"><i class="fa-solid fa-house"></i> Dashboard</li>
+        <li onclick="window.location.href='categories.html'"><i class="fa-solid fa-list"></i> Categories</li>
+        <li onclick="window.location.href='items.html'"><i class="fa-solid fa-box"></i> Manage Items</li>
+        <li onclick="window.location.href='employees.html'"><i class="fa-solid fa-users"></i> Employees</li>
+        <li onclick="window.location.href='sales.html'"><i class="fa-solid fa-cart-shopping"></i> Sales</li>
+        <li class="active" onclick="window.location.href='reports.html'"><i class="fa-solid fa-chart-line"></i> Reports</li>
+        <li onclick="window.location.href='profile.html'"><i class="fa-solid fa-circle-user"></i> Profile</li>
+        <li onclick="window.location.href='../index.html'"><i class="fa-solid fa-right-from-bracket"></i> Logout</li>
+    </ul>
+</div>
+
+<!-- ====== MAIN ====== -->
+<div class="main">
+
+    <div class="header">
+        <h1><i class="fa-solid fa-chart-line" style="color:#2563eb"></i> Reports</h1>
+        <img id="headerAvatar" class="header-avatar"
+             src="../assets/images/profiles/default.svg"
+             onclick="window.location.href='profile.html'"
+             onerror="this.onerror=null;this.src='../php/default_avatar.php';this.style.display='block'"
+             title="My Profile">
+    </div>
+
+    <!-- ── All-time Summary Cards ── -->
+    <div class="sum-cards" id="summaryCards">
+        <div class="sum-card c-blue">
+            <i class="fa-solid fa-box"></i>
+            <h3 id="s-items">—</h3><p>Total Items</p>
+        </div>
+        <div class="sum-card c-purple">
+            <i class="fa-solid fa-users"></i>
+            <h3 id="s-employees">—</h3><p>Employees</p>
+        </div>
+        <div class="sum-card c-green">
+            <i class="fa-solid fa-coins"></i>
+            <h3 id="s-revenue">—</h3><p>All-time Revenue (ETB)</p>
+        </div>
+        <div class="sum-card c-teal">
+            <i class="fa-solid fa-receipt"></i>
+            <h3 id="s-sales">—</h3><p>All-time Sales</p>
+        </div>
+        <div class="sum-card c-amber">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <h3 id="s-lowstock">—</h3><p>Low Stock</p>
+        </div>
+        <div class="sum-card c-red">
+            <i class="fa-solid fa-ban"></i>
+            <h3 id="s-outstock">—</h3><p>Out of Stock</p>
+        </div>
+    </div>
+
+    <!-- ── Period Tabs + Selectors ── -->
+    <div class="period-tabs">
+        <button class="tab-btn active" onclick="setPeriod('daily',  this)">
+            <i class="fa-solid fa-calendar-day"></i> Daily
+        </button>
+        <button class="tab-btn" onclick="setPeriod('monthly', this)">
+            <i class="fa-solid fa-calendar-week"></i> Monthly
+        </button>
+        <button class="tab-btn" onclick="setPeriod('yearly',  this)">
+            <i class="fa-solid fa-calendar"></i> Yearly
+        </button>
+        <button class="btn-print" onclick="window.print()">
+            <i class="fa-solid fa-print"></i> Print
+        </button>
+
+        <div class="period-selectors">
+            <select id="selYear"  onchange="loadReport()" style="display:none"></select>
+            <select id="selMonth" onchange="loadReport()" style="display:none">
+                <option value="1">January</option><option value="2">February</option>
+                <option value="3">March</option><option value="4">April</option>
+                <option value="5">May</option><option value="6">June</option>
+                <option value="7">July</option><option value="8">August</option>
+                <option value="9">September</option><option value="10">October</option>
+                <option value="11">November</option><option value="12">December</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- ── Period mini summary ── -->
+    <div class="period-summary">
+        <div class="period-card blue">
+            <h4 id="p-count">—</h4>
+            <p id="p-count-label">Transactions</p>
+        </div>
+        <div class="period-card">
+            <h4 id="p-revenue">—</h4>
+            <p id="p-revenue-label">Revenue (ETB)</p>
+        </div>
+    </div>
+
+    <!-- ── Chart ── -->
+    <div class="section">
+        <h2 id="chartTitle"><i class="fa-solid fa-chart-bar" style="color:#2563eb"></i> Sales Chart</h2>
+        <canvas id="reportChart" height="90"></canvas>
+    </div>
+
+    <!-- ── Sales Table ── -->
+    <div class="section">
+        <h2 id="tableTitle"><i class="fa-solid fa-table" style="color:#2563eb"></i> Sales Detail</h2>
+        <div class="tbl-wrap">
+            <table id="salesTable">
+                <thead id="salesThead"></thead>
+                <tbody id="salesTbody">
+                    <tr class="no-data"><td colspan="7">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ── Two-col: Top Items + Top Employees ── -->
+    <div class="two-col">
+
+        <div class="section">
+            <h2><i class="fa-solid fa-trophy" style="color:#f59e0b"></i> Top 5 Items</h2>
+            <div class="tbl-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th><th>Item</th><th>Category</th>
+                            <th>Qty Sold</th><th>Revenue (ETB)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="topItemsBody">
+                        <tr class="no-data"><td colspan="5">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2><i class="fa-solid fa-medal" style="color:#8b5cf6"></i> Top 5 Employees</h2>
+            <div class="tbl-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th><th>Name</th><th>Username</th>
+                            <th>Sales</th><th>Revenue (ETB)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="topEmpBody">
+                        <tr class="no-data"><td colspan="5">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+</div><!-- end .main -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+
+let currentPeriod = 'daily';
+let chartInstance = null;
+
+// ── Set period tab ────────────────────────────────
+function setPeriod(period, btn) {
+    currentPeriod = period;
+
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const selYear  = document.getElementById('selYear');
+    const selMonth = document.getElementById('selMonth');
+
+    selYear.style.display  = (period === 'monthly' || period === 'yearly') ? '' : 'none';
+    selMonth.style.display = (period === 'monthly') ? '' : 'none';
+
+    // default month to current
+    if (period === 'monthly') {
+        selMonth.value = new Date().getMonth() + 1;
+    }
+
+    loadReport();
+}
+
+// ── Load report data ──────────────────────────────
+function loadReport() {
+    const year  = document.getElementById('selYear').value  || new Date().getFullYear();
+    const month = document.getElementById('selMonth').value || (new Date().getMonth() + 1);
+
+    fetch(`../php/reports_data.php?period=${currentPeriod}&year=${year}&month=${month}`)
+        .then(r => r.json())
+        .then(data => {
+            fillSummary(data.summary, data.years);
+            fillPeriodSummary(data);
+            drawChart(data.chart, currentPeriod);
+            fillSalesTable(data.sales_rows, currentPeriod);
+            fillTopItems(data.top_items);
+            fillTopEmployees(data.top_employees);
+        })
+        .catch(err => console.error('Report load error:', err));
+}
+
+// ── Summary cards ─────────────────────────────────
+function fillSummary(s, years) {
+    document.getElementById('s-items').textContent     = s.total_items;
+    document.getElementById('s-employees').textContent = s.total_employees;
+    document.getElementById('s-revenue').textContent   = Number(s.all_time_revenue).toLocaleString();
+    document.getElementById('s-sales').textContent     = s.all_time_sales;
+    document.getElementById('s-lowstock').textContent  = s.low_stock;
+    document.getElementById('s-outstock').textContent  = s.out_of_stock;
+
+    // populate year selector
+    const sel = document.getElementById('selYear');
+    if (sel.options.length === 0 && years) {
+        years.forEach(y => {
+            const opt = document.createElement('option');
+            opt.value = y; opt.textContent = y;
+            if (y === new Date().getFullYear()) opt.selected = true;
+            sel.appendChild(opt);
+        });
+    }
+}
+
+// ── Period mini-summary ───────────────────────────
+function fillPeriodSummary(data) {
+    document.getElementById('p-count').textContent   = data.period_transactions.toLocaleString();
+    document.getElementById('p-revenue').textContent = Number(data.period_revenue).toLocaleString();
+
+    const labels = {
+        daily:   ['Transactions (Last 30 Days)', 'Revenue (Last 30 Days)'],
+        monthly: ['Transactions This Month',      'Revenue This Month'],
+        yearly:  ['Months with Sales',            'Annual Revenue'],
+    };
+    const l = labels[currentPeriod];
+    document.getElementById('p-count-label').textContent   = l[0];
+    document.getElementById('p-revenue-label').textContent = l[1];
+}
+
+// ── Chart ─────────────────────────────────────────
+function drawChart(chart, period) {
+    const titles = {
+        daily:   'Daily Sales — Last 30 Days',
+        monthly: 'Monthly Sales',
+        yearly:  'Yearly Sales — Last 5 Years',
+    };
+    document.getElementById('chartTitle').innerHTML =
+        `<i class="fa-solid fa-chart-bar" style="color:#2563eb"></i> ${titles[period]}`;
+
+    if (chartInstance) chartInstance.destroy();
+
+    const ctx = document.getElementById('reportChart').getContext('2d');
+    chartInstance = new Chart(ctx, {
+        data: {
+            labels: chart.labels,
+            datasets: [
+                {
+                    type: 'bar',
+                    label: 'Revenue (ETB)',
+                    data: chart.data,
+                    backgroundColor: 'rgba(37,99,235,0.15)',
+                    borderColor: '#2563eb',
+                    borderWidth: 2,
+                    borderRadius: 6,
+                },
+                {
+                    type: 'line',
+                    label: 'Trend',
+                    data: chart.data,
+                    borderColor: '#10b981',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#10b981',
+                    fill: false,
+                    tension: 0.4,
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'top' },
+                tooltip: {
+                    callbacks: {
+                        label: c => ' ' + Number(c.parsed.y).toLocaleString() + ' ETB'
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { callback: v => Number(v).toLocaleString() }
+                }
+            }
+        }
+    });
+}
+
+// ── Sales detail table ────────────────────────────
+function fillSalesTable(rows, period) {
+    const thead = document.getElementById('salesThead');
+    const tbody = document.getElementById('salesTbody');
+
+    const tableTitles = {
+        daily:   'Recent Sales (Last 100)',
+        monthly: 'Sales This Month',
+        yearly:  'Monthly Summary This Year',
+    };
+    document.getElementById('tableTitle').innerHTML =
+        `<i class="fa-solid fa-table" style="color:#2563eb"></i> ${tableTitles[period]}`;
+
+    if (period === 'yearly') {
+        // Yearly → monthly summary rows
+        thead.innerHTML = `<tr>
+            <th>#</th><th>Month</th>
+            <th>Transactions</th><th>Revenue (ETB)</th>
+        </tr>`;
+
+        if (rows.length === 0) {
+            tbody.innerHTML = '<tr class="no-data"><td colspan="4">No data.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = '';
+        rows.forEach((r, i) => {
+            tbody.innerHTML += `
+            <tr>
+                <td>${i+1}</td>
+                <td>${r.month}</td>
+                <td>${r.transactions}</td>
+                <td>${Number(r.revenue).toLocaleString()}</td>
+            </tr>`;
+        });
+
+    } else {
+        // Daily / Monthly → individual sale rows
+        thead.innerHTML = `<tr>
+            <th>#</th><th>Item</th><th>Category</th>
+            <th>Qty</th><th>Total (ETB)</th><th>Sold By</th><th>Date & Time</th>
+        </tr>`;
+
+        if (rows.length === 0) {
+            tbody.innerHTML = '<tr class="no-data"><td colspan="7">No sales in this period.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = '';
+        rows.forEach((r, i) => {
+            const dt = new Date(r.sale_date);
+            const date = dt.toLocaleDateString();
+            const time = dt.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+            tbody.innerHTML += `
+            <tr>
+                <td>${i+1}</td>
+                <td>${r.item_name}</td>
+                <td><span class="badge-cat">${r.category || '-'}</span></td>
+                <td>${r.quantity}</td>
+                <td>${Number(r.total_price).toLocaleString()}</td>
+                <td>${r.sold_by}</td>
+                <td>${date} ${time}</td>
+            </tr>`;
+        });
+    }
+}
+
+// ── Top items ─────────────────────────────────────
+function fillTopItems(items) {
+    const tbody = document.getElementById('topItemsBody');
+    if (!items || items.length === 0) {
+        tbody.innerHTML = '<tr class="no-data"><td colspan="5">No data.</td></tr>';
+        return;
+    }
+    tbody.innerHTML = '';
+    items.forEach((item, i) => {
+        const medal = ['🥇','🥈','🥉','4️⃣','5️⃣'][i] || (i+1);
+        tbody.innerHTML += `
+        <tr>
+            <td>${medal}</td>
+            <td>${item.name}</td>
+            <td><span class="badge-cat">${item.category || '-'}</span></td>
+            <td>${item.total_qty}</td>
+            <td>${Number(item.total_rev).toLocaleString()}</td>
+        </tr>`;
+    });
+}
+
+// ── Top employees ─────────────────────────────────
+function fillTopEmployees(emps) {
+    const tbody = document.getElementById('topEmpBody');
+    if (!emps || emps.length === 0) {
+        tbody.innerHTML = '<tr class="no-data"><td colspan="5">No data.</td></tr>';
+        return;
+    }
+    tbody.innerHTML = '';
+    emps.forEach((e, i) => {
+        const medal = ['🥇','🥈','🥉','4️⃣','5️⃣'][i] || (i+1);
+        tbody.innerHTML += `
+        <tr>
+            <td>${medal}</td>
+            <td>${e.name}</td>
+            <td>${e.username || '-'}</td>
+            <td>${e.sales_count}</td>
+            <td>${Number(e.total_rev).toLocaleString()}</td>
+        </tr>`;
+    });
+}
+
+// ── Init ──────────────────────────────────────────
+fetch('../php/get_profile.php?t=' + Date.now()).then(r=>r.json()).then(d=>{
+    if(!d.success) return;
+    document.getElementById('sideUserName').textContent = d.username;
+    if(d.photo) {
+        const src = '../' + d.photo + '?t=' + Date.now();
+        document.getElementById('sideAvatar').src   = src;
+        document.getElementById('headerAvatar').src = src;
+    }
+}).catch(()=>{});
+
+loadReport();
+
+</script>
+</body>
+</html>
+
+

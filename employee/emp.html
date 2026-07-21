@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard</title>
+    <link rel="stylesheet" href="emp.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+<!-- ========== SIDEBAR ========== -->
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <span class="store-name">Rich Minimarket</span>
+        <span class="store-type">Store Management</span>
+    </div>
+    <div class="sidebar-user" onclick="window.location.href='profile.html'">
+        <img id="sideAvatar" src="../php/default_avatar.php"
+             onerror="this.onerror=null;this.src='../php/default_avatar.php'">
+        <div class="sidebar-user-info">
+            <span class="user-role">Logged in as</span>
+            <span class="user-name" id="sideUserName">Loading...</span>
+        </div>
+    </div>
+    <ul>
+        <li class="active" onclick="showSection('dashboard', this)">
+            <i class="fa-solid fa-house"></i> Dashboard
+        </li>
+        <li onclick="showSection('sell', this)">
+            <i class="fa-solid fa-cart-shopping"></i> Sell Product
+        </li>
+        <li onclick="showSection('history', this)">
+            <i class="fa-solid fa-clock-rotate-left"></i> Sales History
+        </li>
+        <li onclick="window.location.href='profile.html'">
+            <i class="fa-solid fa-circle-user"></i> Profile
+        </li>
+        <li onclick="window.location.href='../index.html'">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </li>
+    </ul>
+</div>
+
+<!-- ========== MAIN ========== -->
+<div class="main">
+
+    <!-- Header -->
+    <div class="header">
+        <h1 id="pageTitle"><i class="fa-solid fa-house"></i> Dashboard</h1>
+        <img id="headerAvatar" class="header-avatar"
+             src="../php/default_avatar.php"
+             onclick="window.location.href='profile.html'"
+             onerror="this.onerror=null;this.src='../php/default_avatar.php'"
+             title="My Profile">
+    </div>
+
+    <!-- ===================================================
+         SECTION: DASHBOARD
+    =================================================== -->
+    <div id="section-dashboard" class="page-section">
+
+        <!-- Stat cards -->
+        <div class="cards">
+            <div class="card">
+                <i class="fa-solid fa-box c-blue"></i>
+                <h2 id="stat-items">—</h2>
+                <p>Available Items</p>
+            </div>
+            <div class="card success">
+                <i class="fa-solid fa-sun c-green"></i>
+                <h2 id="stat-today-cnt">—</h2>
+                <p>Today's Sales</p>
+            </div>
+            <div class="card success">
+                <i class="fa-solid fa-coins c-green"></i>
+                <h2 id="stat-today-rev">—</h2>
+                <p>Today Revenue (ETB)</p>
+            </div>
+            <div class="card warning">
+                <i class="fa-solid fa-scissors c-orange"></i>
+                <h2 id="stat-today-disc">—</h2>
+                <p>Today Discounts (ETB)</p>
+            </div>
+            <div class="card danger">
+                <i class="fa-solid fa-triangle-exclamation c-red"></i>
+                <h2 id="stat-low-stock">—</h2>
+                <p>Low Stock Items</p>
+            </div>
+        </div>
+
+        <!-- Today's sales table on dashboard -->
+        <div class="section">
+            <h2><i class="fa-solid fa-receipt" style="color:#10b981"></i>
+                Today's Sales — <span id="dash-date"></span>
+            </h2>
+            <div class="tbl-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Item Name</th>
+                            <th>Category</th>
+                            <th>Qty</th>
+                            <th>Total (ETB)</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashSalesBody">
+                        <tr><td colspan="6" class="loading-cell">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Product search -->
+        <div class="section">
+            <h2><i class="fa-solid fa-magnifying-glass"></i> Search Products</h2>
+            <div class="search-bar">
+                <div class="search-input">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchName" placeholder="Search by name…" oninput="filterItems()">
+                </div>
+                <div class="search-input">
+                    <i class="fa-solid fa-list"></i>
+                    <select id="searchCategory" onchange="filterItems()">
+                        <option value="">All Categories</option>
+                    </select>
+                </div>
+            </div>
+            <div class="tbl-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Item Name</th>
+                            <th>Category</th>
+                            <th>Unit Price (ETB)</th>
+                            <th>Stock</th>
+                        </tr>
+                    </thead>
+                    <tbody id="itemBody">
+                        <tr><td colspan="5" class="loading-cell">Loading…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================
+         SECTION: SELL PRODUCT
+    =================================================== -->
+    <div id="section-sell" class="page-section hidden">
+        <div class="section">
+            <h2><i class="fa-solid fa-cart-shopping" style="color:#16a34a"></i> Sell Product</h2>
+
+            <form id="sellForm">
+                <div class="sell-grid">
+
+                    <!-- 1. Category -->
+                    <div class="field">
+                        <label><i class="fa-solid fa-list"></i> Category</label>
+                        <select id="sellCatSelect" onchange="onCategorySelect()">
+                            <option value="">— Select Category —</option>
+                        </select>
+                    </div>
+
+                    <!-- 2. Item name -->
+                    <div class="field">
+                        <label><i class="fa-solid fa-box"></i> Item Name</label>
+                        <select id="sellItem" onchange="onItemSelect()">
+                            <option value="">— Select Item —</option>
+                        </select>
+                    </div>
+
+                    <!-- 3. Quantity -->
+                    <div class="field">
+                        <label><i class="fa-solid fa-hashtag"></i> Quantity</label>
+                        <input type="number" id="sellQty" placeholder="0" min="1" oninput="calcTotal()">
+                    </div>
+
+                    <!-- 4. Unit price (DB default, readonly) -->
+                    <div class="field">
+                        <label><i class="fa-solid fa-tag"></i> Unit Price (Default ETB)</label>
+                        <input type="number" id="sellUnitPrice" readonly placeholder="Auto filled">
+                    </div>
+
+                    <!-- 5. Actual sell price (editable — for discount) -->
+                    <div class="field">
+                        <label><i class="fa-solid fa-pen-to-square"></i> Sell Price (ETB)</label>
+                        <input type="number" id="sellPrice" placeholder="Enter actual sell price" min="0" step="0.01" oninput="calcTotal()">
+                    </div>
+
+                    <!-- 6. Total (auto calculated) -->
+                    <div class="field">
+                        <label><i class="fa-solid fa-calculator"></i> Total Price (ETB)</label>
+                        <input type="number" id="sellTotal" readonly placeholder="Auto calculated">
+                    </div>
+
+                    <!-- 7. Stock info -->
+                    <div class="field">
+                        <label><i class="fa-solid fa-warehouse"></i> Available Stock</label>
+                        <input type="number" id="sellStock" readonly placeholder="0">
+                    </div>
+
+                    <!-- 8. Discount badge (shows if sell price < unit price) -->
+                    <div class="field" style="display:flex;align-items:flex-end">
+                        <div id="discountBadge" style="display:none" class="discount-badge">
+                            <i class="fa-solid fa-scissors"></i>
+                            Discount: <span id="discountAmt">0</span> ETB
+                        </div>
+                    </div>
+
+                    <!-- 9. Today's date (readonly) -->
+                    <div class="field">
+                        <label><i class="fa-solid fa-calendar-day"></i> Date</label>
+                        <input type="text" id="sellDate" readonly>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="btn-sell">
+                    <i class="fa-solid fa-check"></i> Complete Sale
+                </button>
+                <button type="button" class="btn-reset" onclick="resetSellForm()">
+                    <i class="fa-solid fa-xmark"></i> Reset
+                </button>
+
+                <p id="sellMsg"></p>
+            </form>
+
+            <!-- Today's sell session table -->
+            <div style="margin-top:28px">
+                <h2 style="margin-bottom:14px;font-size:15px;color:#1f2937">
+                    <i class="fa-solid fa-list-check" style="color:#2563eb"></i>
+                    Sold Today — <span id="sellDate2"></span>
+                </h2>
+                <div class="tbl-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Item</th>
+                                <th>Category</th>
+                                <th>Qty</th>
+                                <th>Unit Price</th>
+                                <th>Total (ETB)</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sellSessionBody">
+                            <tr><td colspan="7" class="loading-cell">No sales yet today.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="sell-total-bar">
+                    Today Total: <span id="sellSessionTotal">0 ETB</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================
+         SECTION: SALES HISTORY
+    =================================================== -->
+    <div id="section-history" class="page-section hidden">
+        <div class="section">
+            <h2><i class="fa-solid fa-clock-rotate-left" style="color:#2563eb"></i>
+                Sales History — <span id="hist-date"></span>
+            </h2>
+            <div class="tbl-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Item</th>
+                            <th>Category</th>
+                            <th>Qty</th>
+                            <th>Total (ETB)</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="salesBody">
+                        <tr><td colspan="6" class="loading-cell">Loading…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="sell-total-bar">
+                Today Total: <span id="histTotal">0 ETB</span>
+            </div>
+        </div>
+    </div>
+
+</div><!-- end .main -->
+<script src="emp.js"></script>
+<script src="../assets/js/profile-loader.js"></script>
+</body>
+</html>

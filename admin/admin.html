@@ -1,0 +1,295 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        /* ── stat cards ── */
+        .card i { font-size: 32px; margin-bottom: 10px; display: block; }
+        .card:nth-child(1) i { color: #2563eb; }
+        .card:nth-child(2) i { color: #8b5cf6; }
+        .card:nth-child(3) i { color: #f59e0b; }
+        .card:nth-child(4) i { color: #10b981; }
+        .card:nth-child(5) i { color: #ef4444; }
+
+        /* ── today sales table ── */
+        #todaySalesSection table th,
+        #todaySalesSection table td { font-size: 13px; padding: 10px 10px; }
+        .total-bar {
+            display: flex; justify-content: flex-end;
+            align-items: center; gap: 20px;
+            padding: 12px 0 0;
+            border-top: 2px solid #e5e7eb;
+            margin-top: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #1f2937;
+            flex-wrap: wrap;
+        }
+        .total-bar span       { color: #10b981; font-size: 18px; }
+        .total-bar .disc-val  { color: #ef4444; font-size: 18px; }
+
+        /* discount badge in table */
+        .badge-disc {
+            background: #fff7ed;
+            color: #c2410c;
+            border: 1px solid #fed7aa;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .no-disc { color: #9ca3af; font-size: 12px; }
+
+        /* ── chart section ── */
+        #chartSection { margin-top: 0; }
+        .tbl-wrap { overflow-x: auto; }
+
+        /* ── empty state ── */
+        .empty-row td {
+            text-align: center !important;
+            color: #9ca3af;
+            padding: 24px !important;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ====== SIDEBAR ====== -->
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <span class="store-name">Rich Minimarket</span>
+        <span class="store-type">Store Management</span>
+    </div>
+    <div class="sidebar-user" onclick="window.location.href='profile.html'">
+        <img id="sideAvatar" src="../assets/images/profiles/default.svg" onerror="this.onerror=null;this.src='../php/default_avatar.php';this.style.display='block'">
+        <div class="sidebar-user-info">
+            <span class="user-role">Logged in as</span>
+            <span class="user-name" id="sideUserName">Loading...</span>
+        </div>
+    </div>
+    <ul>
+        <li class="active" onclick="window.location.href='admin.html'">
+            <i class="fa-solid fa-house"></i> Dashboard
+        </li>
+        <li onclick="window.location.href='categories.html'">
+            <i class="fa-solid fa-list"></i> Categories
+        </li>
+        <li onclick="window.location.href='items.html'">
+            <i class="fa-solid fa-box"></i> Manage Items
+        </li>
+        <li onclick="window.location.href='employees.html'">
+            <i class="fa-solid fa-users"></i> Employees
+        </li>
+        <li onclick="window.location.href='sales.html'">
+            <i class="fa-solid fa-cart-shopping"></i> Sales
+        </li>
+        <li onclick="window.location.href='reports.html'">
+            <i class="fa-solid fa-chart-line"></i> Reports
+        </li>
+        <li onclick="window.location.href='profile.html'">
+            <i class="fa-solid fa-circle-user"></i> Profile
+        </li>
+        <li onclick="window.location.href='../index.html'">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </li>
+    </ul>
+</div>
+
+<!-- ====== MAIN ====== -->
+<div class="main">
+
+    <!-- Header -->
+    <div class="header">
+        <h1><i class="fa-solid fa-house" style="color:#2563eb"></i> Admin Dashboard</h1>
+        <img id="headerAvatar" class="header-avatar"
+             src="../assets/images/profiles/default.svg"
+             onclick="window.location.href='profile.html'"
+             onerror="this.onerror=null;this.src='../php/default_avatar.php';this.style.display='block'"
+             title="My Profile">
+    </div>
+
+    <!-- ── Stat Cards ── -->
+    <div class="cards" id="statCards">
+        <div class="card">
+            <i class="fa-solid fa-box"></i>
+            <h2 id="card-items">—</h2>
+            <p>Total Items</p>
+        </div>
+        <div class="card">
+            <i class="fa-solid fa-users"></i>
+            <h2 id="card-employees">—</h2>
+            <p>Employees</p>
+        </div>
+        <div class="card warning">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <h2 id="card-lowstock">—</h2>
+            <p>Low Stock</p>
+        </div>
+        <div class="card success">
+            <i class="fa-solid fa-receipt"></i>
+            <h2 id="card-sales-count">—</h2>
+            <p>Sales Today</p>
+        </div>
+        <div class="card success">
+            <i class="fa-solid fa-coins"></i>
+            <h2 id="card-revenue">—</h2>
+            <p>Revenue Today (ETB)</p>
+        </div>
+    </div>
+
+    <!-- ── Today's Sales Table ── -->
+    <div class="section" id="todaySalesSection">
+        <h2><i class="fa-solid fa-receipt" style="color:#10b981"></i> Today's Sales</h2>
+        <div class="tbl-wrap">
+            <table id="todaySalesTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Item Name</th>
+                        <th>Category</th>
+                        <th>Qty</th>
+                        <th>Unit Price</th>
+                        <th>Total (ETB)</th>
+                        <th>Discount</th>
+                        <th>Sold By</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody id="todaySalesBody">
+                    <tr class="empty-row"><td colspan="7">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="total-bar">
+            Today's Revenue:
+            <span id="totalRevenue">0 ETB</span>
+            &nbsp;|&nbsp; Total Discount:
+            <span class="disc-val" id="totalDiscount">0 ETB</span>
+        </div>
+    </div>
+
+    <!-- ── 7-Day Chart ── -->
+    <div class="section" id="chartSection">
+        <h2><i class="fa-solid fa-chart-line" style="color:#2563eb"></i> Sales — Last 7 Days</h2>
+        <canvas id="salesChart" height="90"></canvas>
+    </div>
+
+</div><!-- end .main -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+
+
+
+// ── Load dashboard data ───────────────────────────
+fetch('../php/dashboard_data.php')
+    .then(r => r.json())
+    .then(data => {
+
+        // Stat cards
+        document.getElementById('card-items').textContent        = data.total_items;
+        document.getElementById('card-employees').textContent    = data.total_employees;
+        document.getElementById('card-lowstock').textContent     = data.low_stock;
+        document.getElementById('card-sales-count').textContent  = data.sales_count_today;
+        document.getElementById('card-revenue').textContent      = Number(data.sales_today).toLocaleString();
+
+        // Total revenue bar
+        document.getElementById('totalRevenue').textContent =
+            Number(data.sales_today).toLocaleString() + ' ETB';
+        document.getElementById('totalDiscount').textContent =
+            Number(data.total_discount).toLocaleString() + ' ETB';
+
+        // Today's sales table
+        const tbody = document.getElementById('todaySalesBody');
+        if (!data.today_sales || data.today_sales.length === 0) {
+            tbody.innerHTML = '<tr class="empty-row"><td colspan="9">No sales recorded today.</td></tr>';
+        } else {
+            tbody.innerHTML = '';
+            data.today_sales.forEach((s, i) => {
+                const time = new Date(s.sale_date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const disc = parseFloat(s.discount) || 0;
+                const discCell = disc > 0
+                    ? `<span class="badge-disc"><i class="fa-solid fa-scissors"></i> ${Number(disc).toLocaleString()} ETB</span>`
+                    : `<span class="no-disc">—</span>`;
+                const unitPrice = parseFloat(s.unit_price) || 0;
+                tbody.innerHTML += `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td>${s.item_name}</td>
+                    <td>${s.category || '-'}</td>
+                    <td>${s.quantity}</td>
+                    <td>${unitPrice > 0 ? Number(unitPrice).toLocaleString() : '-'}</td>
+                    <td>${Number(s.total_price).toLocaleString()}</td>
+                    <td>${discCell}</td>
+                    <td>${s.sold_by || '-'}</td>
+                    <td>${time}</td>
+                </tr>`;
+            });
+        }
+
+        // Chart
+        const ctx = document.getElementById('salesChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: data.sales_graph.labels,
+                datasets: [
+                    {
+                        label: 'Revenue (ETB)',
+                        data: data.sales_graph.data,
+                        backgroundColor: 'rgba(37,99,235,0.15)',
+                        borderColor: '#2563eb',
+                        borderWidth: 2,
+                        borderRadius: 6,
+                        type: 'bar'
+                    },
+                    {
+                        label: 'Trend',
+                        data: data.sales_graph.data,
+                        borderColor: '#10b981',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#10b981',
+                        fill: false,
+                        tension: 0.4,
+                        type: 'line'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'top' },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => ' ' + Number(ctx.parsed.y).toLocaleString() + ' ETB'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: v => Number(v).toLocaleString()
+                        }
+                    }
+                }
+            }
+        });
+    })
+    .catch(err => {
+        console.error('Dashboard load error:', err);
+        document.getElementById('todaySalesBody').innerHTML =
+            '<tr class="empty-row"><td colspan="7" style="color:red">Failed to load dashboard data.</td></tr>';
+    });
+
+</script>
+<script src="../assets/js/profile-loader.js"></script>
+</body>
+</html>
+
+

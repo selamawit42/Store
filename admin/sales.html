@@ -1,0 +1,387 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        /* ── Week navigation bar ── */
+        .week-nav {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+        .week-nav select {
+            flex: 1;
+            min-width: 220px;
+            padding: 10px 14px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #fff;
+        }
+        .week-nav select:focus { outline: none; border-color: #2563eb; }
+
+        .btn-week {
+            padding: 10px 18px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: .2s;
+            white-space: nowrap;
+        }
+        .btn-week:hover   { background: #1d4ed8; }
+        .btn-week:disabled{ background: #9ca3af; cursor: default; }
+
+        /* ── Week indicator badge ── */
+        .week-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 20px;
+            padding: 6px 16px;
+            font-size: 13px;
+            color: #1d4ed8;
+            font-weight: 600;
+        }
+        .week-badge.current {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+            color: #15803d;
+        }
+
+        /* ── Summary mini-cards ── */
+        .week-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .w-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 18px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,.07);
+        }
+        .w-card i  { font-size: 26px; margin-bottom: 8px; display: block; }
+        .w-card h3 { font-size: 26px; margin-bottom: 4px; }
+        .w-card p  { font-size: 12px; color: #6b7280; }
+        .wc-blue   i, .wc-blue   h3 { color: #2563eb; }
+        .wc-green  i, .wc-green  h3 { color: #10b981; }
+        .wc-purple i, .wc-purple h3 { color: #8b5cf6; }
+
+        /* ── Table ── */
+        .tbl-wrap { overflow-x: auto; }
+        table th, table td { font-size: 13px; padding: 10px 10px; white-space: nowrap; }
+        .badge-cat {
+            background: #eff6ff; color: #2563eb;
+            padding: 2px 8px; border-radius: 12px;
+            font-size: 11px; font-weight: 600;
+        }
+        .no-data td {
+            text-align: center !important;
+            color: #9ca3af;
+            padding: 28px !important;
+        }
+        .total-row td {
+            font-weight: 700;
+            background: #f0fdf4;
+            color: #15803d;
+            border-top: 2px solid #bbf7d0;
+        }
+
+        /* ── Print ── */
+        .btn-print {
+            padding: 10px 18px;
+            background: #1f2937;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: .2s;
+        }
+        .btn-print:hover { background: #374151; }
+
+        @media print {
+            .sidebar, .week-nav, .btn-print { display: none !important; }
+            .main { margin-left: 0 !important; width: 100% !important; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ====== SIDEBAR ====== -->
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <span class="store-name">Rich Minimarket</span>
+        <span class="store-type">Store Management</span>
+    </div>
+    <div class="sidebar-user" onclick="window.location.href='profile.html'">
+        <img id="sideAvatar" src="../assets/images/profiles/default.svg" onerror="this.onerror=null;this.src='../php/default_avatar.php';this.style.display='block'">
+        <div class="sidebar-user-info">
+            <span class="user-role">Logged in as</span>
+            <span class="user-name" id="sideUserName">Loading...</span>
+        </div>
+    </div>
+    <ul>
+        <li onclick="window.location.href='admin.html'"><i class="fa-solid fa-house"></i> Dashboard</li>
+        <li onclick="window.location.href='categories.html'"><i class="fa-solid fa-list"></i> Categories</li>
+        <li onclick="window.location.href='items.html'"><i class="fa-solid fa-box"></i> Manage Items</li>
+        <li onclick="window.location.href='employees.html'"><i class="fa-solid fa-users"></i> Employees</li>
+        <li class="active" onclick="window.location.href='sales.html'"><i class="fa-solid fa-cart-shopping"></i> Sales</li>
+        <li onclick="window.location.href='reports.html'"><i class="fa-solid fa-chart-line"></i> Reports</li>
+        <li onclick="window.location.href='profile.html'"><i class="fa-solid fa-circle-user"></i> Profile</li>
+        <li onclick="window.location.href='../index.html'"><i class="fa-solid fa-right-from-bracket"></i> Logout</li>
+    </ul>
+</div>
+
+<!-- ====== MAIN ====== -->
+<div class="main">
+
+    <div class="header">
+        <h1><i class="fa-solid fa-cart-shopping" style="color:#2563eb"></i> Sales</h1>
+        <img id="headerAvatar" class="header-avatar"
+             src="../assets/images/profiles/default.svg"
+             onclick="window.location.href='profile.html'"
+             onerror="this.onerror=null;this.src='../php/default_avatar.php';this.style.display='block'"
+             title="My Profile">
+    </div>
+
+    <!-- ── Week Navigation ── -->
+    <div class="section">
+        <div class="week-nav">
+            <!-- Prev week -->
+            <button class="btn-week" id="btnPrev" onclick="changeWeek(1)">
+                <i class="fa-solid fa-chevron-left"></i> Previous
+            </button>
+
+            <!-- Week dropdown -->
+            <select id="weekSelect" onchange="goToWeek(this.value)">
+                <option>Loading...</option>
+            </select>
+
+            <!-- Next week -->
+            <button class="btn-week" id="btnNext" onclick="changeWeek(-1)">
+                Next <i class="fa-solid fa-chevron-right"></i>
+            </button>
+
+            <!-- Current week jump -->
+            <button class="btn-week" style="background:#10b981" onclick="goToWeek(0)">
+                <i class="fa-solid fa-rotate-right"></i> Current Week
+            </button>
+
+            <!-- Print -->
+            <button class="btn-print" onclick="window.print()">
+                <i class="fa-solid fa-print"></i> Print
+            </button>
+        </div>
+
+        <!-- Week label + badge -->
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:18px; flex-wrap:wrap">
+            <span class="week-badge" id="weekBadge">
+                <i class="fa-solid fa-calendar-week"></i>
+                <span id="weekLabel">—</span>
+            </span>
+            <span id="currentTag" style="display:none"
+                  class="week-badge current">
+                <i class="fa-solid fa-circle" style="font-size:8px"></i> Current Week
+            </span>
+        </div>
+
+        <!-- Week summary cards -->
+        <div class="week-summary">
+            <div class="w-card wc-blue">
+                <i class="fa-solid fa-receipt"></i>
+                <h3 id="wc-count">0</h3>
+                <p>Transactions</p>
+            </div>
+            <div class="w-card wc-green">
+                <i class="fa-solid fa-coins"></i>
+                <h3 id="wc-revenue">0</h3>
+                <p>Revenue (ETB)</p>
+            </div>
+            <div class="w-card wc-purple">
+                <i class="fa-solid fa-box"></i>
+                <h3 id="wc-items">0</h3>
+                <p>Items Sold</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Sales Table ── -->
+    <div class="section">
+        <h2 id="tableHeading">
+            <i class="fa-solid fa-table" style="color:#2563eb"></i> Week Sales Detail
+        </h2>
+        <div class="tbl-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Item Name</th>
+                        <th>Category</th>
+                        <th>Qty Sold</th>
+                        <th>Total (ETB)</th>
+                        <th>Sold By</th>
+                        <th>Date &amp; Time</th>
+                    </tr>
+                </thead>
+                <tbody id="salesBody">
+                    <tr class="no-data"><td colspan="7">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div><!-- end .main -->
+
+<script>
+fetch('../php/get_profile.php?t=' + Date.now()).then(r=>r.json()).then(d=>{
+    if(!d.success) return;
+    document.getElementById('sideUserName').textContent = d.username;
+    if(d.photo) {
+        const src = '../' + d.photo + '?t=' + Date.now();
+        document.getElementById('sideAvatar').src   = src;
+        document.getElementById('headerAvatar').src = src;
+    }
+}).catch(()=>{});
+
+let weeksData   = [];
+let currentIdx  = 0;   // 0 = latest week (after reverse in PHP)
+let totalWeeks  = 0;
+
+// ── Load all weekly data ──────────────────────────
+fetch('../php/get_weekly_sales.php')
+    .then(r => r.json())
+    .then(data => {
+        weeksData  = data.weeks;
+        totalWeeks = data.total_weeks;
+        currentIdx = data.current_week;  // 0 = latest
+
+        buildWeekDropdown();
+        renderWeek(currentIdx);
+    })
+    .catch(err => {
+        document.getElementById('salesBody').innerHTML =
+            '<tr class="no-data"><td colspan="7" style="color:red">Failed to load sales data.</td></tr>';
+    });
+
+// ── Build the week dropdown ───────────────────────
+function buildWeekDropdown() {
+    const sel = document.getElementById('weekSelect');
+    sel.innerHTML = '';
+    weeksData.forEach((week, i) => {
+        const opt = document.createElement('option');
+        opt.value       = i;
+        opt.textContent = (i === 0 ? '★ Current: ' : '') + week.label +
+                          ` (${week.count} sale${week.count !== 1 ? 's' : ''})`;
+        sel.appendChild(opt);
+    });
+    sel.value = currentIdx;
+}
+
+// ── Go to a specific week by index ───────────────
+function goToWeek(idx) {
+    idx = parseInt(idx);
+    if (idx < 0 || idx >= totalWeeks) return;
+    currentIdx = idx;
+    document.getElementById('weekSelect').value = idx;
+    renderWeek(idx);
+}
+
+// ── Prev / Next week navigation ───────────────────
+// idx 0 = latest, higher = older
+function changeWeek(dir) {
+    // dir +1 = go to older week, -1 = go to newer week
+    const newIdx = currentIdx + dir;
+    if (newIdx < 0 || newIdx >= totalWeeks) return;
+    goToWeek(newIdx);
+}
+
+// ── Render a single week ──────────────────────────
+function renderWeek(idx) {
+    const week = weeksData[idx];
+    if (!week) return;
+
+    // Update nav button states
+    document.getElementById('btnNext').disabled = (idx <= 0);
+    document.getElementById('btnPrev').disabled = (idx >= totalWeeks - 1);
+
+    // Week label + current badge
+    document.getElementById('weekLabel').textContent = week.label;
+    const badge = document.getElementById('weekBadge');
+    const curTag = document.getElementById('currentTag');
+    if (idx === 0) {
+        badge.classList.add('current');
+        curTag.style.display = '';
+    } else {
+        badge.classList.remove('current');
+        curTag.style.display = 'none';
+    }
+
+    // Summary cards
+    const totalQty = week.sales.reduce((sum, s) => sum + parseInt(s.quantity), 0);
+    document.getElementById('wc-count').textContent   = week.count.toLocaleString();
+    document.getElementById('wc-revenue').textContent = Number(week.revenue).toLocaleString();
+    document.getElementById('wc-items').textContent   = totalQty.toLocaleString();
+
+    // Table heading
+    document.getElementById('tableHeading').innerHTML =
+        `<i class="fa-solid fa-table" style="color:#2563eb"></i> ` +
+        `Sales: ${week.label}`;
+
+    // Table rows
+    const tbody = document.getElementById('salesBody');
+
+    if (week.sales.length === 0) {
+        tbody.innerHTML = `<tr class="no-data"><td colspan="7">
+            <i class="fa-solid fa-inbox" style="font-size:24px;display:block;margin-bottom:8px;color:#d1d5db"></i>
+            No sales in this week.
+        </td></tr>`;
+        return;
+    }
+
+    let rows = '';
+    week.sales.forEach((s, i) => {
+        const dt   = new Date(s.sale_date);
+        const date = dt.toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'});
+        const time = dt.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        rows += `
+        <tr>
+            <td>${i + 1}</td>
+            <td>${s.item_name}</td>
+            <td><span class="badge-cat">${s.category || '-'}</span></td>
+            <td>${s.quantity}</td>
+            <td>${Number(s.total_price).toLocaleString()}</td>
+            <td>${s.sold_by}</td>
+            <td>${date} ${time}</td>
+        </tr>`;
+    });
+
+    // Total row
+    rows += `
+    <tr class="total-row">
+        <td colspan="4" style="text-align:right">Week Total:</td>
+        <td>${Number(week.revenue).toLocaleString()} ETB</td>
+        <td colspan="2"></td>
+    </tr>`;
+
+    tbody.innerHTML = rows;
+}
+
+</script>
+</body>
+</html>
+
+
